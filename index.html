@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ganesh Festival Donations</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 1rem;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #e0f7fa 0%, #ffe0b2 100%);
+            box-shadow: 0 6px 24px 0 rgba(70,70,70,0.1);
+        }
+        .banner-img {
+            width: 100%;
+            max-width: 400px;
+            display: block;
+            margin: 0 auto 20px auto;
+            border-radius: 18px;
+            box-shadow: 0 6px 24px 0 rgba(220, 120, 20, .19);
+            opacity: 0;
+            transform: scale(0.95) translateY(-40px);
+            animation: bannerFadeIn 1s ease forwards, float 3s ease-in-out infinite;
+        }
+        @keyframes bannerFadeIn {
+            from { opacity: 0; transform: scale(0.95) translateY(-40px);}
+            to { opacity: 1; transform: scale(1) translateY(0);}
+        }
+        @keyframes float {
+            0%, 100% { transform: scale(1) translateY(0);}
+            50% { transform: scale(1.02) translateY(-10px);}
+        }
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 1s cubic-bezier(.6,.2,.45,1.16) forwards;
+        }
+        .fade-in-up:nth-child(2) { animation-delay: 0.2s; }
+        .fade-in-up:nth-child(3), .fade-in-up form { animation-delay: 0.4s; }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+        label, input, button {
+            display: block;
+            width: 100%;
+            margin-bottom: 1rem;
+        }
+        input {
+            padding: 8px;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #d35400;
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            transition: background 0.2s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #e67e22;
+            transform: scale(1.05);
+        }
+        #upiLink {
+            word-break: break-all;
+            color: #2980b9;
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: block;
+        }
+        #thankyou {
+            display: none;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 1.2rem;
+            color: #27ae60;
+            font-weight: bold;
+            animation: thankFadeIn 1s ease 0.5s forwards;
+            opacity: 0;
+        }
+        @keyframes thankFadeIn {
+            from { opacity: 0;}
+            to { opacity: 1;}
+        }
+        #qr-container {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Banner Image -->
+    <img src="ChatGPT-Image-Aug-24-2025-10_18_23-AM.jpg"
+         alt="Ganesh Festival Banner"
+         class="banner-img" />
+
+    <h1 class="fade-in-up">Ganesh Festival Donations</h1>
+
+    <form id="donationForm" class="fade-in-up">
+        <label for="name">Name *</label>
+        <input type="text" id="name" name="name" required />
+
+        <label for="email">Email *</label>
+        <input type="email" id="email" name="email" required />
+
+        <label for="amount">Donation Amount (₹) *</label>
+        <input type="number" id="amount" name="amount" min="1" required />
+
+        <button type="submit">Generate UPI Payment Link</button>
+    </form>
+
+    <div id="paymentInfo" style="display:none;" class="fade-in-up">
+        <p>Click the link below or scan QR code to pay via UPI:</p>
+        <a id="upiLink" href="#" target="_blank" rel="noopener"></a>
+        <div id="qr-container">
+            <canvas id="qr-code"></canvas>
+        </div>
+        <div id="thankyou">Thank you for your donation!</div>
+    </div>
+
+    <!-- QR Code library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.4.4/build/qrcode.min.js"></script>
+    <script>
+        const form = document.getElementById('donationForm');
+        const paymentInfo = document.getElementById('paymentInfo');
+        const upiLinkElem = document.getElementById('upiLink');
+        const thankYouElem = document.getElementById('thankyou');
+
+        function generateUPILink(name, email, amount) {
+            const pa = "8985871884@ybl"; // Replace with your UPI ID here
+            const pn = "Ganesh Festival";
+            const am = amount;
+            const tn = `Donation by ${name} (${email}) for Ganesh Festival`;
+            return `upi://pay?pa=${pa}&pn=${encodeURIComponent(pn)}&am=${am}&tn=${encodeURIComponent(tn)}`;
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const name = form.name.value.trim();
+            const email = form.email.value.trim();
+            const amount = form.amount.value.trim();
+
+            if (!name || !email || !amount || amount <= 0) {
+                alert('Please fill in all required fields with valid data.');
+                return;
+            }
+
+            const upiLink = generateUPILink(name, email, amount);
+            upiLinkElem.href = upiLink;
+            upiLinkElem.textContent = `Pay ₹${amount} via UPI`;
+
+            QRCode.toCanvas(document.getElementById('qr-code'), upiLink, function (error) {
+                if (error) console.error(error);
+            });
+
+            form.style.display = 'none';
+            paymentInfo.style.display = 'block';
+            thankYouElem.style.display
